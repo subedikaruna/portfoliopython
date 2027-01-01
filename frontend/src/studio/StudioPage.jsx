@@ -1,12 +1,47 @@
-import { Navigate, NavLink, useParams } from 'react-router-dom';
+import { Link, Navigate, NavLink, useParams } from 'react-router-dom';
 import GoogleButton from '../components/GoogleButton';
 import SessionProvider from '../components/SessionProvider';
-import { Failed, Loading } from '../components/Status';
+import { Loading } from '../components/Status';
 import { useSession } from '../hooks/session';
 import { usePageMeta } from '../hooks/usePageMeta';
 import Messages from './Messages';
 import ResourceSection from './ResourceSection';
 import { RESOURCES, SECTIONS } from './resources';
+
+/** What everyone but the admin sees: Karuna behind a hanging sign, the way back, and the admin's own way in. */
+function Door({ session, error, retry, signOut }) {
+  return (
+    <section className="wrap page-top page-fill door" aria-labelledby="door-title">
+      <div className="door__scene" aria-hidden="true">
+        <img src="/art/me-blink-1300.webp" alt="" width="1300" height="1170" />
+        <div className="door__sign"><strong>Admin only</strong><span>that’s me!</span></div>
+      </div>
+      <div className="door__text">
+        <h1 id="door-title">Sorry, only the admin gets in here</h1>
+        <p>This is my studio, where I add projects and write posts. Everything I make for you is already out on the site.</p>
+        <div className="actions">
+          <Link to="/" className="button" viewTransition>Back to the site</Link>
+          <Link to="/projects" className="button button--quiet" viewTransition>See my projects</Link>
+        </div>
+        <div className="door__key">
+          {session?.email ? (
+            <>
+              <p>You are signed in as <strong>{session.email}</strong>, which is not the admin account.</p>
+              <button type="button" className="text-button" onClick={signOut}>Sign out</button>
+            </>
+          ) : session ? (
+            <><p>Are you the admin? Sign in with your Google account.</p><GoogleButton /></>
+          ) : (
+            <>
+              <p role="alert">Admin sign-in is not available right now. {error.message}</p>
+              <button type="button" className="text-button" onClick={retry}>Try again</button>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 /** Hides the forms from everyone else. The API refuses their requests regardless. */
 function Studio() {
@@ -14,27 +49,8 @@ function Studio() {
   const { session, error, refresh, signOut } = useSession();
   usePageMeta({ title: 'Studio', noindex: true });
 
-  if (!session) {
-    return <div className="page-top page-fill">{error ? <Failed error={error} retry={refresh} /> : <Loading label="Opening the studio" />}</div>;
-  }
-  if (!session.is_admin) {
-    return (
-      <section className="message-page">
-        <h1>Studio</h1>
-        {session.email ? (
-          <>
-            <p>{session.email} does not manage this site.</p>
-            <button type="button" className="button" onClick={signOut}>Sign out</button>
-          </>
-        ) : (
-          <>
-            <p>Sign in with the owner’s Google account to manage this site.</p>
-            <GoogleButton />
-          </>
-        )}
-      </section>
-    );
-  }
+  if (!session && !error) return <div className="page-top page-fill"><Loading label="Opening the studio" /></div>;
+  if (!session?.is_admin) return <Door session={session} error={error} retry={refresh} signOut={signOut} />;
   if (!SECTIONS.includes(section)) return <Navigate to="/studio" replace />;
 
   return (

@@ -69,7 +69,7 @@ const pages = [
   })),
 ];
 await Promise.all(pages.map(write));
-await write({ url: '/journal', title: 'Personal Journal | Karuna Subedi', description: 'A private journal for invited readers.', noindex: true });
+await write({ url: '/journal', title: 'Personal Journal | Karuna Subedi', description: 'A private journal.', noindex: true });
 await write({ url: '/studio', title: 'Studio | Karuna Subedi', description: 'Site management.', noindex: true });
 
 const entries = [{ url: '/' }, ...pages].map(({ url, date }) => (

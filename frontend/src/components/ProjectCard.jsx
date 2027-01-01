@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
+import { shotFor } from '../shots';
 import { splitTags } from '../text';
 import Picture from './Picture';
 import Tilt from './Tilt';
@@ -9,7 +10,7 @@ export default function ProjectCard({ project, eager }) {
     <article className="project">
       <Link to={`/projects/${project.id}`} className="project__link" viewTransition>
         <Tilt>
-          <Picture src={project.image} title={project.title} eager={eager} style={{ viewTransitionName: `project-${project.id}` }} />
+          <Picture src={project.image} spare={shotFor(project.github_url)} title={project.title} eager={eager} style={{ viewTransitionName: `project-${project.id}` }} />
         </Tilt>
         <h3>{project.title}</h3>
       </Link>

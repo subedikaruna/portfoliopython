@@ -70,7 +70,7 @@ class IsSiteAdmin(permissions.BasePermission):
 
 
 class CanReadJournal(permissions.BasePermission):
-    message = 'This Google account is not on the journal reader list.'
+    message = 'This journal is private.'
 
     def has_permission(self, request, view):
         return bool(getattr(request.user, 'can_read_journal', False))

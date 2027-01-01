@@ -1,6 +1,6 @@
 # portfoliopython
 
-Karuna Subedi's portfolio: a React site with a 3D opening scene (Karuna's character with planets in orbit), a public blog, a private journal and a studio for managing all of it.
+Karuna Subedi's portfolio: a React site with Karuna's 3D avatar, with a public blog, a private journal and a studio for managing all of it.
 
 - `frontend/`: Vite, React and three.js, hosted on Vercel at https://www.karunasubedi.com.np
 - `backend/`: Django REST API, hosted on Render at https://api.karunasubedi.com.np
@@ -94,10 +94,10 @@ Sign-in does not work on `*.vercel.app` preview addresses, because browsers do n
 
 ## Managing the site
 
-Sign in at `/studio` with an account from `ADMIN_EMAILS` to edit projects, posts, journal entries, journal readers, the profile, skills and the journey, and to read contact messages. Django's own admin at `/admin/` on the API still works.
+Sign in at `/studio` with an account from `ADMIN_EMAILS` to edit projects, posts, the journal, the profile, skills and the journey, and to read contact messages. Django's own admin at `/admin/` on the API still works.
 
-The API checks the signed-in account on every journal and studio request. Journal images are kept in the database and served only to people on the reader list.
+The API checks the signed-in account on every journal and studio request. Journal images are kept in the database and served only after the same check.
 
 ## Artwork
 
-The planets and their textures are generated in `frontend/src/scene`; `frontend/public/art/planet-*.webp` are still renders of them for book covers and for visitors without WebGL. The avatar in `frontend/public/art` comes from `subedikaruna/subedikaruna`.
+The rocket and star are original models; `frontend/art-src/toys.py` is the Blender script that renders them. The avatar in `frontend/public/art` comes from `subedikaruna/subedikaruna`; `me-*.webp` and `karuna.webp` are poses from its wave animation, each merged from several neighbouring frames and then upscaled to 2160 pixels tall with Real-ESRGAN (`realesr-general-x4v3`) and SwinIR. `shot-*.webp` are screenshots of the project apps running. They show until the project has a live link in the studio, after which the API supplies a capture of the live site.

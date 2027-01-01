@@ -6,6 +6,7 @@ import Picture from '../components/Picture';
 import { Failed, Loading } from '../components/Status';
 import { useData } from '../hooks/useData';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { codeFor, shotFor } from '../shots';
 import { blogSummary } from '../text';
 import NotFoundPage from './NotFoundPage';
 
@@ -33,6 +34,8 @@ function Share({ title }) {
 }
 
 function Article({ blog }) {
+  const code = codeFor(blog.slug);
+  const shot = shotFor(code);
   usePageMeta({ title: blog.title, description: blogSummary(blog).slice(0, 160), image: blog.cover_image });
   return (
     <article className="section page-top article">
@@ -42,9 +45,9 @@ function Article({ blog }) {
         <h1>{blog.title}</h1>
         <BlogMeta blog={blog} />
       </div>
-      {blog.cover_image && (
+      {(blog.cover_image || shot) && (
         <div className="wrap">
-          <Picture src={blog.cover_image} title={blog.title} eager className="article__cover" style={{ viewTransitionName: `post-${blog.id}` }} />
+          <Picture src={blog.cover_image} spare={shot} title={blog.title} eager className={`article__cover${blog.cover_image ? '' : ' article__cover--shot'}`} style={{ viewTransitionName: `post-${blog.id}` }} />
         </div>
       )}
       <div className="article__body">
@@ -59,6 +62,7 @@ function Article({ blog }) {
             </section>
           );
         })}
+        {code && <a href={code} target="_blank" rel="noreferrer" className="button article__code">See the code on GitHub</a>}
         <Share title={blog.title} />
       </div>
     </article>

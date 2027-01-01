@@ -60,7 +60,7 @@ export const RESOURCES = {
         { name: 'cover', label: 'Cover image', type: 'journal-image' },
         { name: 'tags', label: 'Tags', hint: 'Separate with commas.', max: 200 },
         { name: 'published_at', label: 'Date', type: 'date', required: true, initial: 'today', hint: 'A future date hides the entry until then.' },
-        yes('published', 'Published', 'Visible to your readers.'),
+        yes('published', 'Published', 'Shown in the journal.'),
       ],
     }],
   },

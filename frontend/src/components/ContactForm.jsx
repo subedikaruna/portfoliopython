@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { submitContact } from '../api';
 
 const EMPTY = { name: '', email: '', subject: '', message: '', website: '' };
@@ -13,7 +13,8 @@ function check(values) {
   return errors;
 }
 
-export default function ContactForm() {
+/** `handle.current.ask(subject)` starts a message with that subject, keeping anything already written. */
+export default function ContactForm({ handle }) {
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [state, setState] = useState({ step: 'writing' });
@@ -23,6 +24,14 @@ export default function ContactForm() {
   useEffect(() => {
     if (state.step === 'sent' || state.step === 'failed') result.current?.focus();
   }, [state.step]);
+
+  useImperativeHandle(handle, () => ({
+    ask(subject) {
+      setValues((v) => ({ ...v, subject: v.subject || subject }));
+      setState({ step: 'writing' });
+      setTimeout(() => form.current?.elements.name.focus());
+    },
+  }), []);
 
   const change = (event) => {
     const { name, value } = event.target;
