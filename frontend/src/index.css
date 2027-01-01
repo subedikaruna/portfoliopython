@@ -264,6 +264,7 @@ button { cursor: pointer; }
 .deck__card { position: sticky; top: calc(5.5rem + var(--i) * 1.1rem); border-radius: var(--round); overflow: hidden; background: var(--sun); color: var(--ink); }
 .deck__card--1 { background: var(--pink); }
 .deck__card--2 { background: var(--ink); color: #fff; }
+.deck__card--3 { background: var(--blue); }
 .deck__card > a { display: grid; gap: 1.5rem; padding: clamp(1.5rem, 3.5vw, 3rem); min-height: min(26rem, 64svh); }
 .deck__card > a > div:first-child { display: flex; flex-direction: column; gap: 1.25rem; }
 .deck__card h3 { font-size: clamp(1.6rem, 2.6vw, 2.25rem); line-height: 1.05; }
@@ -324,6 +325,8 @@ button { cursor: pointer; }
 .project { display: flex; flex-direction: column; gap: 0.75rem; }
 .project h3 { margin-top: 1.1rem; font-size: 1.4rem; text-decoration: underline transparent; text-underline-offset: 0.18em; transition: text-decoration-color 0.25s; }
 .project__link:hover h3, .post a:hover h3 { text-decoration-color: currentColor; }
+.project__go { display: inline-flex; align-items: center; gap: 0.25rem; width: fit-content; font-weight: 700; border-bottom: 2px solid; }
+.project__link .project__go { margin-top: 0.6rem; }
 .project > p { color: var(--muted); max-width: 60ch; }
 .project__foot { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-top: auto; padding-top: 0.5rem; border-top: 1px solid var(--line); }
 .project__foot a { display: inline-flex; align-items: center; gap: 0.25rem; font-weight: 600; white-space: nowrap; }

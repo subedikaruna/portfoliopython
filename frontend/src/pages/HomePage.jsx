@@ -3,6 +3,7 @@ import BlogCard from '../components/BlogCard';
 import ContactSection from '../components/ContactSection';
 import Hero from '../components/Hero';
 import Picture from '../components/Picture';
+import ProjectLink, { ProjectAction } from '../components/ProjectLink';
 import Shelf from '../components/Shelf';
 import { useData } from '../hooks/useData';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -16,7 +17,7 @@ function FeaturedProjects() {
   const { data } = useData('projects/');
   if (!data?.length) return null;
   const featured = data.filter((p) => p.featured);
-  const shown = (featured.length ? featured : data).slice(0, 3);
+  const shown = (featured.length ? featured : data).slice(0, 4);
   return (
     <section className="wrap" aria-labelledby="projects-title">
       <div>
@@ -27,14 +28,15 @@ function FeaturedProjects() {
         <div className="deck">
           {shown.map((project, i) => (
             <article key={project.id} className={`deck__card deck__card--${i}`} style={{ '--i': i }}>
-              <Link to={`/projects/${project.id}`} viewTransition>
+              <ProjectLink project={project}>
                 <div>
                   <h3>{project.title}</h3>
                   <p className="clamp-3">{project.description}</p>
+                  <ProjectAction project={project} />
                   <span className="deck__tags">{splitTags(project.tags).join(', ')}</span>
                 </div>
                 <Picture src={project.image} spare={shotFor(project.github_url)} title={project.title} style={{ viewTransitionName: `project-${project.id}` }} />
-              </Link>
+              </ProjectLink>
             </article>
           ))}
         </div>

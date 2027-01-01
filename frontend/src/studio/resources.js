@@ -24,7 +24,7 @@ export const RESOURCES = {
         { name: 'image', label: 'Main image', type: 'image', hint: 'Without one, a screenshot of the live demo is used.' },
         { name: 'live_demo_url', label: 'Live demo link', type: 'url' },
         { name: 'github_url', label: 'GitHub link', type: 'url' },
-        yes('featured', 'Feature on the homepage', 'The first three featured projects are shown.'),
+        yes('featured', 'Feature on the homepage', 'The first four featured projects are shown.'),
         yes('published', 'Published', 'Untick to archive it.', true),
         order,
       ],

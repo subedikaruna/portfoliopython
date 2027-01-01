@@ -4,7 +4,7 @@ import Picture from '../components/Picture';
 import { Failed, Loading } from '../components/Status';
 import { useData } from '../hooks/useData';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { shotFor } from '../shots';
+import { liveUrl, shotFor } from '../shots';
 import { splitTags } from '../text';
 import NotFoundPage from './NotFoundPage';
 
@@ -47,8 +47,8 @@ export default function ProjectDetailPage() {
               </>
             )}
             <div className="actions">
-              {project.live_demo_url && (
-                <a className="button" href={project.live_demo_url} target="_blank" rel="noreferrer">Live demo <ArrowUpRight size={16} aria-hidden="true" /></a>
+              {liveUrl(project) && (
+                <a className="button" href={liveUrl(project)} target="_blank" rel="noreferrer">Live demo <ArrowUpRight size={16} aria-hidden="true" /></a>
               )}
               {project.github_url && (
                 <a className="button button--quiet" href={project.github_url} target="_blank" rel="noreferrer">Source code <ArrowUpRight size={16} aria-hidden="true" /></a>

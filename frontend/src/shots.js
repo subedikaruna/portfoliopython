@@ -8,6 +8,11 @@ export function shotFor(url) {
   return shot && `/art/shot-${shot}.webp`;
 }
 
+/** Where an app runs, for projects whose live link is not filled in in the studio. */
+const LIVE = { 'student-predictor-app': 'https://student-predictor-app-two.vercel.app' };
+
+export const liveUrl = (project) => project.live_demo_url || LIVE[repoName(project.github_url)];
+
 /** The code behind each post about a project, by post slug. Gives the post its picture and its GitHub link. */
 const POST_REPOS = {
   'local-ai-chatbot-with-ollama': 'ai-chat-bot',

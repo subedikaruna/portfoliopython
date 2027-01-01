@@ -1,27 +1,24 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
-import { shotFor } from '../shots';
+import { liveUrl, shotFor } from '../shots';
 import { splitTags } from '../text';
 import Picture from './Picture';
+import ProjectLink, { ProjectAction } from './ProjectLink';
 import Tilt from './Tilt';
 
 export default function ProjectCard({ project, eager }) {
   return (
     <article className="project">
-      <Link to={`/projects/${project.id}`} className="project__link" viewTransition>
+      <ProjectLink project={project} className="project__link">
         <Tilt>
           <Picture src={project.image} spare={shotFor(project.github_url)} title={project.title} eager={eager} style={{ viewTransitionName: `project-${project.id}` }} />
         </Tilt>
         <h3>{project.title}</h3>
-      </Link>
+        <ProjectAction project={project} />
+      </ProjectLink>
       <p className="clamp-3">{project.description}</p>
       <div className="project__foot">
         <span className="tags">{splitTags(project.tags).join(', ')}</span>
-        {project.live_demo_url && (
-          <a href={project.live_demo_url} target="_blank" rel="noreferrer" aria-label={`Live demo of ${project.title}`}>
-            Live demo <ArrowUpRight size={15} aria-hidden="true" />
-          </a>
-        )}
+        {liveUrl(project) && <Link to={`/projects/${project.id}`} viewTransition aria-label={`Details of ${project.title}`}>Details</Link>}
       </div>
     </article>
   );
