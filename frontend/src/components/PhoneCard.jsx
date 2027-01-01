@@ -1,14 +1,19 @@
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { liveUrl } from '../shots';
 import { Phone } from './HeroParts';
 
-const repo = (name) => `https://github.com/subedikaruna/${name}`;
+/** The live app, or the code when it is not online. */
+const app = (name) => {
+  const code = `https://github.com/subedikaruna/${name}`;
+  return liveUrl({ github_url: code }) || code;
+};
 
 /** What each project does, in one line. Words in the middle get the wavy underline. */
 const BUILDS = [
-  { parts: ['Spots who’s ', 'wearing a helmet', '.'], note: 'Helmet detection, in photos and video', href: repo('helmet-prediction') },
-  { parts: ['', 'Chats', ' on your own computer.'], note: 'Local AI chatbot, no cloud needed', href: repo('ai-chat-bot') },
-  { parts: ['Guesses what a ', 'goat weighs', '.'], note: 'From its body measurements', href: repo('weight-prediction-') },
+  { parts: ['Spots who’s ', 'wearing a helmet', '.'], note: 'Helmet detection, in photos and video', href: app('helmet-prediction') },
+  { parts: ['', 'Chats', ' on your own computer.'], note: 'Local AI chatbot, no cloud needed', href: app('ai-chat-bot') },
+  { parts: ['Guesses what a ', 'goat weighs', '.'], note: 'From its body measurements', href: app('weight-prediction-') },
 ];
 
 export default function PhoneCard() {

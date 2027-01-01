@@ -9,7 +9,10 @@ export function shotFor(url) {
 }
 
 /** Where an app runs, for projects whose live link is not filled in in the studio. */
-const LIVE = { 'student-predictor-app': 'https://student-predictor-app-two.vercel.app' };
+const LIVE = {
+  'weight-prediction-': 'https://goatweightprediction.streamlit.app/',
+  'student-predictor-app': 'https://student-predictor-app-two.vercel.app',
+};
 
 export const liveUrl = (project) => project.live_demo_url || LIVE[repoName(project.github_url)];
 
