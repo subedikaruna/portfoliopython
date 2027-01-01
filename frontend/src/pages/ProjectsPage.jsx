@@ -1,45 +1,40 @@
-import React, { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import ProjectCard from '../components/ProjectCard';
+import { Failed, Loading } from '../components/Status';
+import { useData } from '../hooks/useData';
+import { usePageMeta } from '../hooks/usePageMeta';
+import { splitTags } from '../text';
 
 export default function ProjectsPage() {
-  const [projects, setProjects] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { data, error, loading, retry } = useData('projects/');
+  const [tag, setTag] = useState('');
+  usePageMeta({ title: 'Projects', description: 'Web applications, APIs and machine learning projects built by Karuna Subedi.' });
 
-  useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_BASE_URL}/api/projects/`)
-      .then((res) => res.json())
-      .then((data) => {
-        setProjects(data);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error('Error loading projects:', err);
-        setLoading(false);
-      });
-  }, []);
-
-  if (loading) {
-    return <div className="py-20 text-center animate-pulse">Loading projects portfolio...</div>;
-  }
+  const tags = useMemo(() => [...new Set((data ?? []).flatMap((p) => splitTags(p.tags)))].sort(), [data]);
+  const shown = (data ?? []).filter((p) => !tag || splitTags(p.tags).includes(tag));
 
   return (
-    <div className="space-y-8 py-6">
-      <div>
-        <h1 className="text-3xl font-extrabold mb-2">All Projects</h1>
-        <p className="opacity-80 text-sm">A collection of web applications, APIs, and personal builds.</p>
+    <section className="section page-top page-fill">
+      <div className="wrap">
+        <div className="page-head">
+          <h1>Projects</h1>
+          {tags.length > 1 && (
+            <label className="select">
+              Built with
+              <select value={tag} onChange={(e) => setTag(e.target.value)}>
+                <option value="">anything</option>
+                {tags.map((t) => <option key={t}>{t}</option>)}
+              </select>
+            </label>
+          )}
+        </div>
+        {loading && <Loading label="Loading projects" />}
+        {error && <Failed error={error} retry={retry} />}
+        {data?.length === 0 && <p className="status">No projects have been published yet.</p>}
+        <div className="project-grid">
+          {shown.map((project, i) => <ProjectCard key={project.id} project={project} eager={i < 2} />)}
+        </div>
       </div>
-
-      {projects.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {projects.map((project) => (
-            <ProjectCard key={project.id} project={project} />
-          ))}
-        </div>
-      ) : (
-        <div className="py-16 text-center opacity-70">
-          No projects added to the backend database yet.
-        </div>
-      )}
-    </div>
+    </section>
   );
 }

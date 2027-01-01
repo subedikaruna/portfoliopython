@@ -1,30 +1,29 @@
-import React from 'react';
+import { Link } from 'react-router-dom';
+
+const OTHER_PROFILES = [
+  ['YouTube', 'https://www.youtube.com/@techwithkaruna'],
+  ['Instagram', 'https://instagram.com/techwithkaruna'],
+  ['Behance', 'https://www.behance.net/karunasubedi1'],
+];
 
 export default function Footer({ profile }) {
+  const links = [
+    ['GitHub', profile?.github_url || 'https://github.com/subedikaruna'],
+    ['LinkedIn', profile?.linkedin_url || 'https://www.linkedin.com/in/karuna-subedi-63471b239/'],
+    ...OTHER_PROFILES,
+  ];
   return (
-    <footer
-      className="border-t py-6 mt-12 transition-colors duration-300"
-      style={{
-        backgroundColor: 'var(--nav-bg)',
-        borderColor: 'var(--border-color)',
-        color: 'var(--text-muted)',
-      }}
-    >
-      <div className="max-w-6xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4 text-sm">
-        <p>© {new Date().getFullYear()} {profile?.name || 'Portfolio'}. All rights reserved.</p>
-
-        <div className="flex gap-4">
-          {profile?.github_url && (
-            <a href={profile.github_url} target="_blank" rel="noreferrer" className="hover:text-blue-400">
-              GitHub
-            </a>
-          )}
-          {profile?.linkedin_url && (
-            <a href={profile.linkedin_url} target="_blank" rel="noreferrer" className="hover:text-blue-400">
-              LinkedIn
-            </a>
-          )}
-        </div>
+    <footer className="footer">
+      <div className="wrap footer__inner">
+        <p className="footer__name">{profile?.name || 'Karuna Subedi'}</p>
+        <ul className="footer__links">
+          {links.map(([label, href]) => (
+            <li key={label}><a href={href} target="_blank" rel="noreferrer me">{label}</a></li>
+          ))}
+        </ul>
+        <p className="footer__small">
+          © {new Date().getFullYear()} {profile?.name || 'Karuna Subedi'} <Link to="/studio">Studio</Link>
+        </p>
       </div>
     </footer>
   );

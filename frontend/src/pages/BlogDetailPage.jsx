@@ -1,123 +1,75 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
+import { BlogMeta } from '../components/BlogCard';
+import Picture from '../components/Picture';
+import { Failed, Loading } from '../components/Status';
+import { useData } from '../hooks/useData';
+import { usePageMeta } from '../hooks/usePageMeta';
+import { blogSummary } from '../text';
+import NotFoundPage from './NotFoundPage';
 
-export default function BlogDetailPage() {
-  const { slug } = useParams();
-  const [blog, setBlog] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_BASE_URL}/api/blogs/${slug}/`)
-      .then((res) => {
-        if (!res.ok) throw new Error('Article not found');
-        return res.json();
-      })
-      .then((data) => {
-        setBlog(data);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error(err);
-        setError(err.message);
-        setLoading(false);
-      });
-  }, [slug]);
-
-  if (loading) {
-    return (
-      <div className="min-h-[50vh] flex items-center justify-center text-center">
-        <div className="animate-pulse text-lg opacity-80">Fetching article...</div>
-      </div>
-    );
-  }
-
-  if (error || !blog) {
-    return (
-      <div className="min-h-[50vh] flex flex-col items-center justify-center text-center gap-4">
-        <h2 className="text-2xl font-bold">Article Not Found</h2>
-        <Link to="/blog" className="text-blue-400 underline">
-          &larr; Return to Blog
-        </Link>
-      </div>
-    );
-  }
-
-  const formattedDate = new Date(blog.created_at).toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  });
-
+function Share({ title }) {
+  const [copied, setCopied] = useState(false);
+  const url = window.location.origin + window.location.pathname;
+  const q = encodeURIComponent;
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {
+      window.prompt('Copy this link', url);
+    }
+  };
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 15 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
-      className="max-w-3xl mx-auto py-6"
-    >
-      <Link
-        to="/blog"
-        className="inline-flex items-center gap-2 text-sm text-blue-400 hover:text-blue-300 transition-colors mb-6"
-      >
-        &larr; Back to Blog
-      </Link>
+    <div className="share">
+      <h2>Share this post</h2>
+      <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${q(url)}`} target="_blank" rel="noreferrer">LinkedIn</a>
+      <a href={`https://x.com/intent/post?url=${q(url)}&text=${q(title)}`} target="_blank" rel="noreferrer">X</a>
+      <a href={`https://www.facebook.com/sharer/sharer.php?u=${q(url)}`} target="_blank" rel="noreferrer">Facebook</a>
+      <button type="button" className="text-button" onClick={copy}>{copied ? 'Link copied' : 'Copy link'}</button>
+    </div>
+  );
+}
 
-      <div
-        className="p-8 md:p-10 rounded-3xl border backdrop-blur-md"
-        style={{
-          backgroundColor: 'var(--bg-card)',
-          borderColor: 'var(--border-color)',
-        }}
-      >
-        <span className="text-sm font-semibold text-blue-400 block mb-2">
-          Published {formattedDate}
-        </span>
-        <h1 className="text-3xl md:text-5xl font-extrabold mb-8 leading-tight">
-          {blog.title}
-        </h1>
-
-        {/* Cover Image */}
-        {blog.cover_image && (
-          <div className="rounded-2xl overflow-hidden mb-10 border border-white/10 shadow-xl">
-            <img
-              src={blog.cover_image}
-              alt={blog.title}
-              className="w-full h-auto max-h-[420px] object-cover"
-            />
-          </div>
-        )}
-
-        {/* Dynamic Blocks 1 through 6 */}
-        {[1, 2, 3, 4, 5, 6].map((num) => {
-          const headline = blog[`headline_${num}`];
-          const desc = blog[`description_${num}`];
-          const img = blog[`image_${num}`];
-
-          if (!headline && !desc && !img) return null;
-
+function Article({ blog }) {
+  usePageMeta({ title: blog.title, description: blogSummary(blog).slice(0, 160), image: blog.cover_image });
+  return (
+    <article className="section page-top article">
+      <div className="reading-progress" aria-hidden="true" />
+      <div className="wrap article__head">
+        <Link to="/blog" className="back" viewTransition><ArrowLeft size={16} aria-hidden="true" /> All posts</Link>
+        <h1>{blog.title}</h1>
+        <BlogMeta blog={blog} />
+      </div>
+      {blog.cover_image && (
+        <div className="wrap">
+          <Picture src={blog.cover_image} title={blog.title} eager className="article__cover" style={{ viewTransitionName: `post-${blog.id}` }} />
+        </div>
+      )}
+      <div className="article__body">
+        {[1, 2, 3, 4, 5, 6].map((n) => {
+          const [headline, text, image] = ['headline', 'description', 'image'].map((key) => blog[`${key}_${n}`]);
+          if (!headline && !text && !image) return null;
           return (
-            <section key={num} className="mb-10 last:mb-0">
-              {headline && (
-                <h2 className="text-2xl font-bold mb-4 border-b pb-2 border-white/10">
-                  {headline}
-                </h2>
-              )}
-              {img && (
-                <div className="rounded-xl overflow-hidden mb-4 border border-white/10">
-                  <img src={img} alt={headline || `Section ${num}`} className="w-full h-auto" />
-                </div>
-              )}
-              {desc && (
-                <p className="text-base leading-relaxed opacity-90 whitespace-pre-line">
-                  {desc}
-                </p>
-              )}
+            <section key={n}>
+              {headline && <h2>{headline}</h2>}
+              {image && <img src={image} alt={headline || ''} loading="lazy" />}
+              {text && <p className="prose">{text}</p>}
             </section>
           );
         })}
+        <Share title={blog.title} />
       </div>
-    </motion.article>
+    </article>
   );
+}
+
+export default function BlogDetailPage() {
+  const { slug } = useParams();
+  const { data: blog, error, loading, retry } = useData(`blogs/${slug}/`);
+  if (loading) return <div className="page-top page-fill"><Loading label="Loading the post" /></div>;
+  if (error?.status === 404) return <NotFoundPage title="That post is not here" to="/blog" label="See all posts" />;
+  if (error) return <div className="page-top page-fill"><Failed error={error} retry={retry} /></div>;
+  return <Article key={slug} blog={blog} />;
 }

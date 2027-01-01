@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /studio
+
+Sitemap: https://www.karunasubedi.com.np/sitemap.xml

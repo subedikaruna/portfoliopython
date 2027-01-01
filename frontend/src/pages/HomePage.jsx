@@ -1,120 +1,161 @@
-
-import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { Link, useOutletContext } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
+import Avatar from '../components/Avatar';
+import BlogCard from '../components/BlogCard';
+import ContactForm from '../components/ContactForm';
 import ProjectCard from '../components/ProjectCard';
+import { Failed, Loading } from '../components/Status';
+import { useData } from '../hooks/useData';
+import { usePageMeta } from '../hooks/usePageMeta';
+import { FIELDS } from '../scene/fields';
+import OrreryStage from '../scene/OrreryStage';
+import { splitTags } from '../text';
 
-export default function HomePage({ profile }) {
-  const [featuredProjects, setFeaturedProjects] = useState([]);
-  const [loading, setLoading] = useState(true);
+const featuredFirst = (items, count) => [...items].sort((a, b) => b.featured - a.featured).slice(0, count);
 
-  useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_BASE_URL}/api/projects/`)
-      .then((res) => res.json())
-      .then((data) => {
-        // Filter projects where featured is true
-        const featured = data.filter(
-          (project) =>
-            project.featured === true || project.featured === 'true'
-        );
-
-        // Fallback to showing the first 3 projects
-        setFeaturedProjects(
-          featured.length > 0 ? featured : data.slice(0, 3)
-        );
-
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error('Error loading featured projects:', err);
-        setLoading(false);
-      });
-  }, []);
-
+function FeaturedProjects() {
+  const { data, error, loading, retry } = useData('projects/');
+  if (data?.length === 0) return null;
+  const featured = data?.filter((p) => p.featured) ?? [];
+  const shown = (featured.length ? featured : data ?? []).slice(0, 3);
   return (
-    <div className="space-y-16 py-6">
-      {/* Hero Section */}
-      <section className="flex flex-col md:flex-row items-center justify-between gap-8 py-10">
-        <div className="flex-1 space-y-4">
-          <motion.h1
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-4xl md:text-6xl font-extrabold tracking-tight"
-          >
-            Hi, I'm{' '}
-            <span className="text-blue-400">
-              {profile?.name || 'Karuna Subedi'}
-            </span>
-          </motion.h1>
-
-          <p className="text-xl text-blue-300 font-medium">
-            {profile?.tagline || 'Full-Stack Developer & AI Enthusiast'}
-          </p>
-
-          <p className="text-base opacity-80 leading-relaxed max-w-2xl">
-            {profile?.bio ||
-              'Building modern, interactive full-stack web applications with React, Django, and AI integrations.'}
-          </p>
-
-          <div className="flex gap-4 pt-4">
-            <Link
-              to="/contact"
-              className="px-6 py-3 bg-blue-600 hover:bg-blue-500 font-semibold rounded-xl transition text-white shadow-lg"
-            >
-              Get In Touch
-            </Link>
-
-            <Link
-              to="/projects"
-              className="px-6 py-3 border border-white/20 hover:bg-white/5 font-semibold rounded-xl transition"
-            >
-              View Projects
-            </Link>
-          </div>
+    <section className="section" aria-labelledby="projects-title">
+      <div className="wrap">
+        <div className="section__head">
+          <h2 id="projects-title">Selected projects</h2>
+          <Link to="/projects" className="more" viewTransition>All projects</Link>
         </div>
-
-        {/* Profile Avatar */}
-        {profile?.avatar && (
-          <div className="w-48 h-48 md:w-64 md:h-64 rounded-full overflow-hidden border-4 border-blue-500/30 shadow-2xl">
-            <img
-              src={profile.avatar}
-              alt={profile.name || 'Profile'}
-              className="w-full h-full object-cover"
-            />
-          </div>
-        )}
-      </section>
-
-      {/* Featured Projects Section */}
-      <section className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold">Featured Projects</h2>
-
-          <Link
-            to="/projects"
-            className="text-sm font-semibold text-blue-400 hover:underline"
-          >
-            View All Projects &rarr;
-          </Link>
+        {loading && <Loading label="Loading projects" />}
+        {error && <Failed error={error} retry={retry} />}
+        <div className="project-spread">
+          {shown.map((project) => <ProjectCard key={project.id} project={project} />)}
         </div>
-
-        {loading ? (
-          <div className="py-12 text-center opacity-70 animate-pulse">
-            Loading featured projects...
-          </div>
-        ) : featuredProjects.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {featuredProjects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
-            ))}
-          </div>
-        ) : (
-          <p className="opacity-70 text-sm">
-            No projects found. Add projects in Django Admin.
-          </p>
-        )}
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }
 
+function SkillsAndJourney() {
+  const { data } = useData('about/');
+  if (!data) return null;
+  return (
+    <>
+      {data.skills.length > 0 && (
+        <section className="section section--ink" aria-labelledby="skills-title">
+          <div className="wrap">
+            <h2 id="skills-title">What I work with</h2>
+            <dl className="skills">
+              {data.skills.map((group) => (
+                <div key={group.id}>
+                  <dt>{group.name}</dt>
+                  <dd>{splitTags(group.items).map((item) => <span key={item}>{item}</span>)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+      )}
+      {data.journey.length > 0 && (
+        <section className="section" aria-labelledby="journey-title">
+          <div className="wrap journey">
+            <h2 id="journey-title">How I got here</h2>
+            <ol>
+              {data.journey.map((item) => (
+                <li key={item.id}>
+                  <span className="journey__period">{item.period}</span>
+                  <div>
+                    <h3>{item.title}</h3>
+                    <p>{item.description}</p>
+                    {item.link && (
+                      <a href={item.link} target="_blank" rel="noreferrer">See the work <ArrowUpRight size={15} aria-hidden="true" /></a>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
+
+function LatestPosts() {
+  const { data } = useData('blogs/');
+  if (!data?.length) return null;
+  return (
+    <section className="section section--rule" aria-labelledby="posts-title">
+      <div className="wrap">
+        <div className="section__head">
+          <h2 id="posts-title">From the blog</h2>
+          <Link to="/blog" className="more" viewTransition>All posts</Link>
+        </div>
+        <div className="posts">{featuredFirst(data, 3).map((blog) => <BlogCard key={blog.id} blog={blog} />)}</div>
+      </div>
+    </section>
+  );
+}
+
+export default function HomePage() {
+  const { profile } = useOutletContext();
+  usePageMeta({
+    description: 'Karuna Subedi is a computer science graduate working in artificial intelligence, machine learning, deep learning and software development.',
+  });
+
+  return (
+    <>
+      <OrreryStage title={<h1>Karuna <br />Subedi</h1>}>
+        <section className="stop stop--hero">
+          <div className="hero__text">
+            <p className="hero__tagline">{profile?.tagline || 'Computer science graduate working in AI, machine learning and software'}</p>
+            <div className="actions">
+              <Link to="/projects" className="button" viewTransition>See my projects</Link>
+              <a href="#contact" className="button button--quiet">Write to me</a>
+            </div>
+          </div>
+        </section>
+        {FIELDS.map((field) => (
+          <section className="stop" id={field.id} key={field.id}>
+            <div className="stop__text">
+              <h2>{field.name}</h2>
+              <p>{field.text}</p>
+              <a href={field.link.href} target="_blank" rel="noreferrer">
+                {field.link.label} <ArrowUpRight size={17} aria-hidden="true" />
+              </a>
+            </div>
+          </section>
+        ))}
+      </OrreryStage>
+
+      <section className="about" aria-labelledby="about-title">
+        <div className="wrap about__inner">
+          <div className="about__text">
+            <h2 id="about-title">Hello, I’m Karuna</h2>
+            <p className="about__bio">
+              {profile?.bio || 'I build AI-driven web apps with FastAPI, Django and Google’s Gemini SDK, and real-time computer vision models with YOLO, OpenCV and PyTorch.'}
+            </p>
+            <p>
+              I have always been fascinated by the stars, the moon and the planets. That is why there is an orrery,
+              a mechanical model of the solar system, at the top of this page. Each planet is one of the fields I work in.
+            </p>
+          </div>
+          <Avatar />
+        </div>
+      </section>
+
+      <FeaturedProjects />
+      <SkillsAndJourney />
+      <LatestPosts />
+
+      <section className="section section--ground" id="contact" aria-labelledby="contact-title">
+        <div className="wrap contact">
+          <div>
+            <h2 id="contact-title">Write to me</h2>
+            <p>About a project, a job, a collaboration or a question. Your message goes straight to my inbox.</p>
+          </div>
+          <ContactForm />
+        </div>
+      </section>
+    </>
+  );
+}
