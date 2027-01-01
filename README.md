@@ -94,7 +94,7 @@ Sign-in does not work on `*.vercel.app` preview addresses, because browsers do n
 
 ## Managing the site
 
-Sign in at `/studio` with an account from `ADMIN_EMAILS` to edit projects, posts, the journal, the profile, skills and the journey, and to read contact messages. Django's own admin at `/admin/` on the API still works.
+Sign in at `/studio` with an account from `ADMIN_EMAILS` to edit projects, posts, the journal and the profile, and to read contact messages. Django's own admin at `/admin/` on the API still works.
 
 The API checks the signed-in account on every journal and studio request. Journal images are kept in the database and served only after the same check.
 

@@ -88,28 +88,6 @@ export const RESOURCES = {
       ],
     }],
   },
-  skills: {
-    label: 'Skills', one: 'skill group', title: 'name', status: (item) => [item.items],
-    groups: [{
-      fields: [
-        { name: 'name', label: 'Group', max: 80, required: true },
-        { name: 'items', label: 'Skills', hint: 'Separate with commas.', max: 400, required: true },
-        order,
-      ],
-    }],
-  },
-  journey: {
-    label: 'Journey', one: 'milestone', title: 'title', status: (item) => [item.period],
-    groups: [{
-      fields: [
-        { name: 'period', label: 'When', hint: 'For example 2024, or 2021 to 2025.', max: 60, required: true },
-        { name: 'title', label: 'Title', max: 160, required: true },
-        { name: 'description', label: 'Description', type: 'long' },
-        { name: 'link', label: 'Link', type: 'url' },
-        order,
-      ],
-    }],
-  },
 };
 
 export const SECTIONS = ['messages', ...Object.keys(RESOURCES)];

@@ -1,12 +1,10 @@
 import { Link, useOutletContext } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
 import BlogCard from '../components/BlogCard';
 import ContactSection from '../components/ContactSection';
 import Fields from '../components/Fields';
 import Hero from '../components/Hero';
 import Picture from '../components/Picture';
 import Shelf from '../components/Shelf';
-import SkillPile, { SkillKey } from '../components/SkillPile';
 import { useData } from '../hooks/useData';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { shotFor } from '../shots';
@@ -48,48 +46,6 @@ function FeaturedProjects() {
   );
 }
 
-function SkillsAndJourney() {
-  const { data } = useData('about/');
-  if (!data) return null;
-  return (
-    <>
-      {data.skills.length > 0 && (
-        <section className="wrap skills" id="skills" aria-labelledby="skills-title">
-          <div className="skills__head">
-            <h2 id="skills-title">My toolbox</h2>
-            <div>
-              <p className="script">go on, throw them around</p>
-              <SkillKey groups={data.skills} />
-            </div>
-          </div>
-          <SkillPile groups={data.skills} />
-        </section>
-      )}
-      {data.journey.length > 0 && (
-        <section className="wrap" aria-labelledby="journey-title">
-          <div>
-            <h2 id="journey-title">How I got here</h2>
-            <ol className="journey">
-              {data.journey.map((item) => (
-                <li key={item.id}>
-                  <span className="journey__period">{item.period}</span>
-                  <h3>{item.title}</h3>
-                  <div>
-                    <p>{item.description}</p>
-                    {item.link && (
-                      <a href={item.link} target="_blank" rel="noreferrer">See the work <ArrowUpRight size={16} aria-hidden="true" /></a>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-      )}
-    </>
-  );
-}
-
 function LatestPosts() {
   const { data } = useData('blogs/');
   if (!data?.length) return null;
@@ -120,7 +76,6 @@ export default function HomePage() {
         <Fields />
         <FeaturedProjects />
         <Shelf />
-        <SkillsAndJourney />
         <LatestPosts />
         <ContactSection email={profile?.email} />
       </div>
