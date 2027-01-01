@@ -1,6 +1,6 @@
 # portfoliopython
 
-Karuna Subedi's portfolio: a React site with a 3D orrery, a public blog, a private journal and a studio for managing all of it.
+Karuna Subedi's portfolio: a React site with a 3D opening scene (Karuna's character with planets in orbit), a public blog, a private journal and a studio for managing all of it.
 
 - `frontend/`: Vite, React and three.js, hosted on Vercel at https://www.karunasubedi.com.np
 - `backend/`: Django REST API, hosted on Render at https://api.karunasubedi.com.np
@@ -100,4 +100,4 @@ The API checks the signed-in account on every journal and studio request. Journa
 
 ## Artwork
 
-The orrery and its textures are generated in `frontend/src/scene`. The avatar in `frontend/public/art` comes from `subedikaruna/subedikaruna`.
+The planets and their textures are generated in `frontend/src/scene`; `frontend/public/art/planet-*.webp` are still renders of them for book covers and for visitors without WebGL. The avatar in `frontend/public/art` comes from `subedikaruna/subedikaruna`.

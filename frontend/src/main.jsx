@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource/gloock/400.css';
-import '@fontsource-variable/schibsted-grotesk';
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource/covered-by-your-grace/400.css';
 import '@fontsource-variable/newsreader';
 import '@fontsource-variable/newsreader/wght-italic.css';
 import './index.css';

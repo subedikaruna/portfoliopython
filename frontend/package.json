@@ -10,11 +10,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.3",
     "@fontsource-variable/newsreader": "^6.0.3",
-    "@fontsource-variable/schibsted-grotesk": "^6.0.2",
-    "@fontsource/gloock": "^6.0.1",
+    "@fontsource/covered-by-your-grace": "^6.0.0",
     "@react-three/fiber": "^9.8.2",
     "lucide-react": "^1.47.0",
+    "matter-js": "^0.20.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-markdown": "^10.1.0",

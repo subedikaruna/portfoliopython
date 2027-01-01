@@ -15,7 +15,6 @@ export default function Footer({ profile }) {
   return (
     <footer className="footer">
       <div className="wrap footer__inner">
-        <p className="footer__name">{profile?.name || 'Karuna Subedi'}</p>
         <ul className="footer__links">
           {links.map(([label, href]) => (
             <li key={label}><a href={href} target="_blank" rel="noreferrer me">{label}</a></li>
@@ -25,6 +24,7 @@ export default function Footer({ profile }) {
           © {new Date().getFullYear()} {profile?.name || 'Karuna Subedi'} <Link to="/studio">Studio</Link>
         </p>
       </div>
+      <p className="footer__name" aria-hidden="true">{profile?.name || 'Karuna Subedi'}</p>
     </footer>
   );
 }

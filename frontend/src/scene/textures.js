@@ -139,10 +139,10 @@ function plates() {
   return finish(layers);
 }
 
-/** Artificial intelligence: deep blue glaze with pale currents. */
+/** Artificial intelligence: hot pink glaze with pale currents. */
 function glaze() {
   const noise = makeNoise(43);
-  const stops = ['#141B45', '#22307A', '#3E56B4', '#22307A', '#8FA6E6'].map(rgb);
+  const stops = ['#6D0F4B', '#C81E78', '#FF5AA5', '#C81E78', '#FFC9E3'].map(rgb);
   return finish(paint((u, v) => {
     const n = noise(u + 0.08 * noise(u, v * 3), v * 1.6);
     return [ramp(stops, 0.5 + n * 1.35), 0.5 + n];
