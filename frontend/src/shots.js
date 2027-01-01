@@ -10,6 +10,7 @@ export function shotFor(url) {
 
 /** Where an app runs, for projects whose live link is not filled in in the studio. */
 const LIVE = {
+  'ai-chat-bot': 'https://ai-chat-bot-ollama.streamlit.app/',
   'weight-prediction-': 'https://goatweightprediction.streamlit.app/',
   'student-predictor-app': 'https://student-predictor-app-two.vercel.app',
 };
