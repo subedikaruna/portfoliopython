@@ -4,17 +4,26 @@ Karuna Subedi's portfolio: a React site with a 3D orrery, a public blog, a priva
 
 - `frontend/`: Vite, React and three.js, hosted on Vercel at https://www.karunasubedi.com.np
 - `backend/`: Django REST API, hosted on Render at https://api.karunasubedi.com.np
+- `supabase/`: the database, as Supabase migrations
 
 ## Run it locally
 
-Backend (http://localhost:8000):
+Database, with Docker running:
+
+```bash
+npm install
+npx supabase start
+```
+
+This creates every table. `npx supabase db reset` starts again from empty.
+
+Backend (http://localhost:8000), which uses that database unless `DATABASE_URL` says otherwise:
 
 ```bash
 cd backend
 python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
-python manage.py migrate
 python manage.py runserver
 ```
 
@@ -33,7 +42,7 @@ Checks: `python manage.py test` in `backend`, `npm run lint` and `npm run build`
 | Variable | Purpose |
 | --- | --- |
 | `SECRET_KEY` | Required. Any long random string. |
-| `DATABASE_URL` | Postgres connection. |
+| `DATABASE_URL` | Required. The Supabase **Session pooler** address (port 5432) with your database password in it. |
 | `ALLOWED_HOSTS` | `api.karunasubedi.com.np` |
 | `CORS_ALLOWED_ORIGINS` | `https://www.karunasubedi.com.np,https://karunasubedi.com.np` |
 | `GOOGLE_CLIENT_ID` | Turns on Google sign-in (see below). |
@@ -47,12 +56,33 @@ Checks: `python manage.py test` in `backend`, `npm run lint` and `npm run build`
 Build command:
 
 ```bash
-pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
+pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --check
 ```
+
+`migrate --check` stops the deploy if the database is missing a migration. It changes nothing.
 
 On Vercel, `VITE_API_BASE_URL` is the API address. It works with or without a trailing `/api`.
 
 Deploy the backend before the frontend, because the new pages need the new endpoints.
+
+## Database changes
+
+Supabase migrations create and change the tables. Django only uses them, so do not run `manage.py migrate` on the hosted database.
+
+1. Change `backend/api/models.py`, then run `python manage.py makemigrations`.
+2. Run `npx supabase migration new <name>` and paste in the output of `python manage.py sqlmigrate api <number>`.
+3. In the same file, lock each new table with `alter table public.<table> enable row level security;` and record the Django migration with `insert into public.django_migrations (app, name, applied) values ('api', '<migration name>', now());`.
+4. Run `npx supabase db reset`, `python manage.py migrate --check` and `python manage.py test`.
+5. Preview with `npx supabase db push --dry-run --remote`, then run `npx supabase db push --remote` before deploying the backend.
+
+To connect this folder to the hosted project on a new computer:
+
+```bash
+npx supabase login
+npx supabase link --project-ref keoqfcmeywvsmcoyrxzg
+```
+
+Every table has Row Level Security on with no policies, and the browser roles have no grants, so Supabase's Data API cannot read the journal or anything else.
 
 ## Google sign-in
 

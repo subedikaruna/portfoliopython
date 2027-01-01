@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
@@ -82,24 +83,23 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'portfolio_backend.wsgi.application'
 
-# Read DATABASE_URL from .env or deployment environment
-DATABASE_URL = os.getenv('DATABASE_URL')
+# Supabase is the only database. Without DATABASE_URL, local work uses the one that
+# `npx supabase start` runs. A deployment has to name its database.
+LOCAL_DATABASE_URL = 'postgresql://postgres:postgres@127.0.0.1:54322/postgres'
+DATABASE_URL = os.getenv('DATABASE_URL', '')
+if not DATABASE_URL:
+    if not DEBUG:
+        raise ImproperlyConfigured('DATABASE_URL must be set when DEBUG is off.')
+    DATABASE_URL = LOCAL_DATABASE_URL
 
-if DATABASE_URL:
-    DATABASES = {
-        'default': dj_database_url.config(
-            default=DATABASE_URL,
-            conn_max_age=600,
-            ssl_require=True  # PostgreSQL on Render requires SSL connections
-        )
-    }
-else:
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
-        }
-    }
+DATABASES = {
+    'default': dj_database_url.parse(
+        DATABASE_URL,
+        conn_max_age=600,
+        conn_health_checks=True,
+        ssl_require=urlsplit(DATABASE_URL).hostname not in ('127.0.0.1', 'localhost'),
+    )
+}
 
 # Uploads go to Cloudinary when it is configured, otherwise to backend/media.
 # Django 5.1 removed DEFAULT_FILE_STORAGE, so this has to be set through STORAGES.
