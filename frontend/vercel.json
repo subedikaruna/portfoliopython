@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
+    { "source": "/preview-api/((?:profile|projects|blogs)/.*)", "destination": "https://api.karunasubedi.com.np/api/$1" },
     { "source": "/((?!assets/|art/|.*\\.[a-z0-9]+$).*)", "destination": "/index.html" }
   ],
   "headers": [

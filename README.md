@@ -90,7 +90,7 @@ Every table has Row Level Security on with no policies, and the browser roles ha
 2. Under "Authorised JavaScript origins", add `https://www.karunasubedi.com.np`, `https://karunasubedi.com.np`, `http://localhost:5173` and `http://localhost`.
 3. Copy the client ID (not the secret) into `GOOGLE_CLIENT_ID`.
 
-Sign-in does not work on `*.vercel.app` preview addresses, because browsers do not send the API's session cookie from another site.
+Preview addresses show the live public projects and posts. Sign-in does not work on `*.vercel.app` preview addresses, because browsers do not send the API's session cookie from another site.
 
 ## Managing the site
 

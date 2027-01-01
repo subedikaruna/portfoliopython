@@ -13,7 +13,11 @@ export class ApiError extends Error {
 
 let csrfToken = '';
 
-async function request(path, { method = 'GET', body, session = false } = {}) {
+// The API only answers the real domain, so preview addresses read the public content
+// through the rewrite in vercel.json. Nothing private goes that way.
+const PUBLIC_URL = window.location.hostname.endsWith('.vercel.app') ? '/preview-api' : `${API_BASE_URL}/api`;
+
+async function request(path, { method = 'GET', body, session = false, base = `${API_BASE_URL}/api` } = {}) {
   const isForm = body instanceof FormData;
   const headers = {};
   if (body && !isForm) headers['Content-Type'] = 'application/json';
@@ -21,7 +25,7 @@ async function request(path, { method = 'GET', body, session = false } = {}) {
 
   let response;
   try {
-    response = await fetch(`${API_BASE_URL}/api/${path}`, {
+    response = await fetch(`${base}/${path}`, {
       method,
       headers,
       credentials: session ? 'include' : 'same-origin',
@@ -37,7 +41,7 @@ async function request(path, { method = 'GET', body, session = false } = {}) {
 }
 
 /** Public content, no cookies. */
-export const get = (path) => request(path);
+export const get = (path) => request(path, { base: PUBLIC_URL });
 export const submitContact = (body) => request('contact/', { method: 'POST', body });
 
 /** Calls made as the signed-in visitor. */
