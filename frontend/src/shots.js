@@ -1,7 +1,7 @@
 /** Screenshots of the apps running, by repository name. Used until the project has a picture or a live link. */
 const SHOTS = { 'ai-chat-bot': 'chat', 'weight-prediction-': 'goat', 'helmet-prediction': 'helmet', 'student-predictor-app': 'student' };
 
-export const repoName = (url) => (url || '').replace(/(\.git)?\/*$/, '').split('/').pop().toLowerCase();
+const repoName = (url) => (url || '').replace(/(\.git)?\/*$/, '').split('/').pop().toLowerCase();
 
 export function shotFor(url) {
   const shot = SHOTS[repoName(url)];

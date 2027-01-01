@@ -1,7 +1,6 @@
 import { Link, useOutletContext } from 'react-router-dom';
 import BlogCard from '../components/BlogCard';
 import ContactSection from '../components/ContactSection';
-import Fields from '../components/Fields';
 import Hero from '../components/Hero';
 import Picture from '../components/Picture';
 import Shelf from '../components/Shelf';
@@ -71,7 +70,6 @@ export default function HomePage() {
       <Hero profile={profile} />
 
       <div className="sections">
-        <Fields />
         <FeaturedProjects />
         <Shelf />
         <LatestPosts />
