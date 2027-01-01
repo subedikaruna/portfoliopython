@@ -367,6 +367,7 @@ button { cursor: pointer; }
 
 .detail h1 { max-width: 12ch; margin-bottom: clamp(2rem, 5vw, 4rem); }
 .detail__image { aspect-ratio: 16 / 9; box-shadow: 0 40px 60px -35px rgb(var(--shadow) / 0.6); }
+.detail__image--shot { aspect-ratio: 8 / 5; max-width: 60rem; }
 .detail__body { display: grid; gap: 3rem clamp(2rem, 7vw, 7rem); margin-top: clamp(2.5rem, 6vw, 5rem); }
 .detail__body > .prose { font-size: 1.2rem; line-height: 1.65; }
 .detail__body aside h2 { font: 600 1rem var(--sans); letter-spacing: 0; color: var(--muted); }

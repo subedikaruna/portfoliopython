@@ -17,9 +17,11 @@ const featuredFirst = (items, count) => [...items].sort((a, b) => b.featured - a
 /** Full-size cards that stack on top of each other while scrolling. */
 function FeaturedProjects() {
   const { data } = useData('projects/');
-  if (!data?.length) return null;
-  const featured = data.filter((p) => p.featured);
-  const shown = (featured.length ? featured : data).slice(0, 3);
+  // The ones with a built-in screenshot are already in "What I work on", just above.
+  const others = (data ?? []).filter((p) => !shotFor(p.github_url));
+  if (!others.length) return null;
+  const featured = others.filter((p) => p.featured);
+  const shown = (featured.length ? featured : others).slice(0, 3);
   return (
     <section className="wrap" aria-labelledby="projects-title">
       <div>
@@ -36,7 +38,7 @@ function FeaturedProjects() {
                   <p className="clamp-3">{project.description}</p>
                   <span className="deck__tags">{splitTags(project.tags).join(', ')}</span>
                 </div>
-                <Picture src={project.image} spare={shotFor(project.github_url)} title={project.title} style={{ viewTransitionName: `project-${project.id}` }} />
+                <Picture src={project.image} title={project.title} style={{ viewTransitionName: `project-${project.id}` }} />
               </Link>
             </article>
           ))}

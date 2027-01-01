@@ -4,6 +4,7 @@ import Picture from '../components/Picture';
 import { Failed, Loading } from '../components/Status';
 import { useData } from '../hooks/useData';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { shotFor } from '../shots';
 import { splitTags } from '../text';
 import NotFoundPage from './NotFoundPage';
 
@@ -20,6 +21,7 @@ export default function ProjectDetailPage() {
   if (error?.status === 404) return <NotFoundPage title="That project is not here" to="/projects" label="See all projects" />;
   if (error) return <div className="page-top page-fill"><Failed error={error} retry={retry} /></div>;
 
+  const shot = shotFor(project.github_url);
   return (
     <article className="section page-top detail">
       <Meta project={project} />
@@ -28,10 +30,11 @@ export default function ProjectDetailPage() {
         <h1>{project.title}</h1>
         <Picture
           src={project.image}
+          spare={shot}
           title={project.title}
           alt={`Screenshot of ${project.title}`}
           eager
-          className="detail__image"
+          className={`detail__image${!project.image && shot ? ' detail__image--shot' : ''}`}
           style={{ viewTransitionName: `project-${project.id}` }}
         />
         <div className="detail__body">
